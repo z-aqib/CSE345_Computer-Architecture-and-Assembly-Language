@@ -1,0 +1,22 @@
+.data
+scores: .word
+
+.text
+la s0, scores
+
+addi s1, zero, 0
+addi t2, zero, 200
+addi t3, zero, 10
+fcvt.s.w ft0, t3
+
+for:
+bge s1, t2, done
+slli t3, s1, 2
+add t3, t3, s0
+flw ft1, 0(t3)
+fadd.s ft1, ft1, ft0
+fsw ft1, 0(t3)
+addi s1, s1, 1
+j for
+
+done:

@@ -1,0 +1,51 @@
+main:
+addi t1, zero, 3 # pi
+addi t2, zero, 2 # n
+addi t3, zero, 1 # sign
+
+# convert each of the three variables to floating point numbers
+fcvt.s.w ft0, t1 # pi
+fcvt.s.w ft1, t2 # n
+fcvt.s.w ft2, t3 # sign
+
+li t4, 10 # total number of loop iterations
+addi t5, zero, 0 # current number of loop iterations
+
+addi s0, zero, 1 # to do n+1
+addi s1, zero, 2 # to do n+2
+addi s2, zero, -1 # to do sign * -1
+addi s3, zero, 4 # this is the numerator
+
+# convert s0, s1, s2, s3 to floating point registers
+fcvt.s.w ft3, s0 # n+1
+fcvt.s.w ft4, s1 # n+2
+fcvt.s.w ft5, s2 # sign * -1
+fcvt.s.w ft11, s3 # numerator 4
+
+for:
+    beq t5, t4, done # check if loop has run total number of times
+    
+    fadd.s ft6, ft1, ft3 # saves n+1
+    fadd.s ft7, ft1, ft4 # saves n+2
+    
+    # multiply n by n+1 by n+2 (for the denominator)
+    fmul.s ft8, ft1, ft6 # multiply n by n+1
+    fmul.s ft8, ft8, ft7 # multiply the previous by n+2
+    
+    # 4/denominator (divide 4 by the denominator)
+    fdiv.s ft8, ft11, ft8 # divide 4 by denominator
+    
+    # multiply the fraction with sign
+    fmul.s ft8, ft8, ft2
+    
+    # add the entire fraction to the value of pi
+    fadd.s ft0, ft0, ft8
+    
+    fmul.s ft2, ft2, ft5 # multiply sign by -1 and save back in sign
+    
+    fadd.s ft1, f1, ft4 # increment n by 2
+    
+    addi t5, t5, 1 # increment loop iterations
+    j for # start the loop back again
+    
+done:
