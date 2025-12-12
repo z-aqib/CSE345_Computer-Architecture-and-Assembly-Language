@@ -1,0 +1,104 @@
+.data
+n: .word 2
+
+.text
+la t1, n # get the address of n
+lw s0, 0(t1) # get the value of n at its address that we had gotten
+
+# allocate stack
+addi ra, zero, 64 # keep a return address in ra
+addi sp, sp, -4 # allocate only 1 address for stack
+sw ra, 0(sp) # save only ra in the stack
+
+# allocate registers for the resultant
+addi a4, zero, 0 # result -> need to be a float
+fcvt.s.w fs2, a4 # result -> float
+
+# call the sum function
+j sum
+
+# call the end function when sum is returned
+j done
+
+sum:
+    # keep some registers for each of the variables
+    addi a0, zero, 0 # squared_value -> integer
+    addi a1, zero, 0 # cubed_value -> integer
+    addi a2, zero, 0 # sum_of_squares -> need to be a float
+    fcvt.s.w fs0, a2 # sum_of_squares -> float
+    addi a3, zero, 0 # sum_of_cubes -> need to be a float
+    fcvt.s.w fs1, a3 # sum_of_cubes -> float
+    
+    # loop counters
+    addi s1, s0, 0 # n, ending value of loop
+    addi t0, zero, 1 # starting value of loop
+    
+    # call the loop
+    j for
+
+#loop
+for:
+    #loop terminating condition
+    bgt t0, s1, sum_2 # so my counter is from 1 till n
+    
+    # get the square(n)
+    jal square
+    
+    # sum the squares
+    fcvt.s.w ft0, a0 # first convert the square(n) to a float
+    fadd.s fs0, fs0, ft0 # sum_of_squares = sum_of_squares + square(n)
+    
+    # get the cube(n)
+    jal cube
+    
+    # sum the cubes
+    fcvt.s.w ft1, a1 # convert cube(n) to a float
+    fadd.s fs1, fs1, ft1 # sum_of_cubes = sum_of_cubes + cube(n)
+    
+    # increment loop counter
+    addi t0, t0, 1
+    
+    # jump back to for
+    j for
+
+square:
+    # first allocate stack for this function
+    addi sp, sp, -4
+    sw ra, 0(sp)
+    
+    # so the value of n is t0 and the resultant of square is in a0
+    # this is an integer function
+    mul a0, t0, t0 # so we multiply the loop counter to itself
+    # square = n * n
+    
+    # de-allocate stack
+    lw ra, 0(sp)
+    addi sp, sp, 4
+    jr ra
+    
+cube:
+    # first allocate stack for this function
+    addi sp, sp, -4
+    sw ra, 0(sp)
+    
+    # so the value of n is t0 and the resultant of cube is in a1
+    # this is an integer function
+    mul a1, t0, t0 # so we multiply the loop counter (n) to itself
+    mul a1, a1, t0 # then we multiply it to itself again
+    # cube = n * n * n
+    
+    # de-allocate stack
+    lw ra, 0(sp)
+    addi sp, sp, 4
+    jr ra
+
+sum_2:
+    # the for loop has been completed. now sum the sum_of_squares and sum_of_cubes
+    fadd.s fs2, fs0, fs1 # result = sum_of_squares + sum_of_cubes
+    
+    # now deallocate the stack
+    lw ra, 0(sp)
+    addi sp, sp, 4
+    jr ra
+    
+done:

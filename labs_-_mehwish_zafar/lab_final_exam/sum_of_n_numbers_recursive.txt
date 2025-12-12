@@ -1,0 +1,44 @@
+# if (n == 1) return 1; 
+# else return n + sum(n-1);
+
+.text
+addi t1, zero, 2 # so stopping condition is 2
+addi a0, zero, 3 # we will sum all till 10 (1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10)
+# assign ra some value such as 64 to return to
+addi ra, zero, 64
+# a0 will be n, a1 will be sum
+
+sum:
+	# allocate space for ra and n
+    addi sp, sp, -8 # since 2 spaces required so 8 addresses needed
+    # load both the registers to the stack
+    sw a0, 4(sp)
+    sw ra, 0(sp)
+    # now check base condition
+    blt a0, t1, break_recursive # so if n is lesser than 2 (i.e. 1), break recursive
+    # so base condition must not have been fulfilled and we must continue calling recursively
+    # so decrease n and re-call the recursive function
+    addi a0, a0, -1 # n = n -1
+    jal sum # so link sum to ra and jump back to it
+    # so now we return here when we have broken the recursive and gotten a value back
+    # so now we will calculate sum
+    # but before that, we will deallocate stack
+    lw a1, 4(sp)
+    lw ra, 0(sp)
+    addi sp, sp, 8
+    # now calculate sum
+    add a0, a0, a1 # so sum + n = sum
+    # jump back to ra
+    jr ra
+    
+    
+break_recursive:
+	# so now it is base condition. return 1
+    addi a0, zero, 1
+    # deallocate the stack
+    addi sp, sp, 8
+    # return to the ra address
+    jr ra
+
+done:
+    
