@@ -1,0 +1,5 @@
+addi t0, zero, 342
+xori t1, t0, -1
+addi t2, zero, 231
+xori t3, t2, -1
+or t4, t3, t1
