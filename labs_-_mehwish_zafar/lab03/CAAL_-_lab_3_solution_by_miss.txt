@@ -1,0 +1,83 @@
+
+%%%%%%%%%%%%%%%%%%%% Addition Task %%%%%%%%%%%%%%%%%%%%%%%
+
+.data 
+matrix1: .word 1, 2, 1, 2
+matrix2: .word 1, 2, 1, 2
+result:  .word 0, 0, 0, 0
+
+.text 
+
+    la a0, matrix1      # Load address of matrix1 into register a0
+    la a1, matrix2      # Load address of matrix2 into register a1
+    la a2, result       # Load address of result matrix into register a2
+    
+    addi t0, zero, 0
+    addi s0, zero, 4
+for:
+    bge t0, s0, done
+    slli t1, t0, 2
+    add t2, t1, a0
+    add t3, t1, a1
+    add t4, t1, a2
+    
+    lw t5, 0(t2)
+    lw t6, 0(t3)
+    #lw s1, 0(t4)
+    add t5, t6, t5
+    sw t5, 0(t4)
+    
+addi t0, t0, 1
+j for
+    
+done:
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%% Multiplication 2x2 %%%%%%%%%%%%%%%%%%%%%%5
+
+.data
+matrix1:    .word 1, 2, 1, 2
+matrix2:    .word 1, 2, 1, 2
+result:     .word 
+
+.text
+main:
+la s0, matrix1
+la s1, matrix2
+la s2, result
+
+addi s3, zero, 0
+addi t0, zero, 4
+
+for:
+bge s3, t0, done # loop breaking condition
+    #slli t2, zero, 1
+    #slli t3, t2, 3
+    
+    slli t3, zero, 4 # calculating the value of offset by shifting 4 bits at left
+    add t3, s0, t3  # adding the offset 0 in matrix1 base address
+    
+    lw s4, 0(t3) # saves matrix1 index 1
+    lw s5, 4(t3) # saves matrix2 index 2
+    
+    andi t4, s3, 1 # so and the loop starting counter with 1
+    addi s6, zero, 4 # saves 4
+    
+    mul t5, t4, s6 # so multiply either 4 by 1 or 4 by 0 depending on loop counter
+    add t5, t5, s1 # add the t5 value to matrix2
+    lw s6, 0(t5) # saves matrix2 index 1
+    lw s7, 8(t5) # saves matrix2 index 3
+    
+    mul s8, s4, s6 # first value multiplied here matrix1 index1*matrix2 index 1
+    mul s9, s5, s7 # second value multiplied here matrix1 index2 * matrix2 index3
+    add s8, s8, s9 # both values are summed here
+    
+    slli s11, s3, 2 # multiply the loop counter by 4
+    add s10, s2, s11 # now using the multiplied loop counter value, add it to the result matrix to get the coordinate you have computed for
+    sw s8, 0(s10) # save the multiplied value to the result matrix position
+    
+addi s3, s3, 1 #increment of loop counter
+j for
+    
+done:

@@ -1,0 +1,206 @@
+VENUS CODE
+---------- ZUHAS TASK 2 CODE -------------------------------------------------------------------------------------------------------
+
+
+
+
+.data
+	matrix1: .word 1, 2, 1, 2
+	matrix2: .word 1, 2, 3, 4
+	result: .word 0, 0, 0, 0
+    
+.text
+# WRITE THE FULL CODE BELOW :
+	la t0, matrix1
+    la t1, matrix2
+    la t2, result
+    
+# indexes for first for loop
+addi t3, zero, 0
+addi t4, zero, 4
+
+firstfor:
+	bge t3, t4, done # first loop breaking condition
+    
+    slli s0, t3, 2 # offset calculation INDEX OF C
+    add s3, t2, s0 # result memory address of C
+    
+    addi s5, zero, 0 # computes the index of A, not offset
+    slli s2, zero, 0 #offset calculation of INDEX OF A
+    
+    addi s7, zero, 0 # computes index of B, not offset
+    slli s8, zero, 0 # offset calculation of B
+    
+    addi s1, zero, 2 # finding offset of A by comparing with 2
+    bge t3, s1, setAB # go to S in which we will set offset of A
+    
+    beq t3, zero, firstfor2 # if its index 0, stay theree
+    
+    #else, B is 1
+    addi s7, zero, 1 # computes index of B, not offset
+    slli s8, s7, 2 # offset calculation of B
+    
+    j firstfor2 
+    
+firstfor2:
+    
+    #indexes for second forloop
+    addi t5, zero, 0
+    addi t6, zero, 2
+    
+    #start the second for loop
+    j secondfor
+    
+setAB: 
+	addi s5, zero, 2 # computes index of A, not offset
+	slli s2, s1, 2 # OFFSET CALCULATION OF A
+    
+    addi s1, zero, 3
+    bne t3, s1, firstfor2
+    #else, B is 1
+    addi s7, zero, 1 # computes index of B, not offset
+    slli s8, s7, 2 # offset calculation of B
+    
+    j firstfor2 #jump to firstfor2
+    
+secondfor:
+	bge t5, t6, firstfor3 # second loop breaking condition
+    
+    add s6, t5, s5 # index of inner loop A
+    slli s6, s6, 2 # offset of inner loop A
+    add s4, t0, s6 # memory location of A
+    
+    #index of B is s7 and offset of B is s8
+    add s9, t1, s8
+    
+    addi s1, zero, 1 # comparision register
+    beq t5, s1, setB
+    j secondfor2
+    
+setB:
+	# whatever index of B it is, plus 2 into it and then calculate offset and memory address
+    addi s7, s7, 2
+    slli s8, s7, 2
+    add s9, t1, s8
+    j secondfor2
+    
+secondfor2:
+	# now we have indexes of A, B, C
+    lw a0, 0(s4) # A
+    lw a1, 0(s9) # B
+    mul s10, a0, a1 # multiply A and B together
+    add s11, s11, s10 # add it into another register so to get the sum of second for loops
+	
+    addi t5, t5, 1 # increment index of second loop
+    j secondfor # run second for loop again
+
+firstfor3:
+	sw s11, 0(s3) # save the word from s11 into C
+    add s11, zero, zero
+	addi t3, t3, 1 # incremenet index of first loop
+	j firstfor
+
+done:
+# END OF CODE
+
+
+
+---------------- ZAINABS TASK 1 CODE -----------------------------------------------------------------------------
+
+.data:
+	matrix1: .word 1, 2, 1, 2 
+    matrix2: .word 1, 2, 1, 2 
+    result:  .word 0, 0, 0, 0
+
+# LOAD THE ADDRESSES OF ALL THREE MATRICES INTO REGISTERS (USING la)
+.text: 
+	la t0, matrix1
+	la t1, matrix2
+	la t2, result 
+
+# INITIALIZE THE STARTING & ENDING VALUE OF INDEX (using addi)
+addi s1, zero, 0 #starting index
+addi s2, zero, 4 #ending index
+
+# STARTING FOR LOOP
+for: 
+	# loop breaking condition (using bge)
+	bge s1, s2, done
+    
+    # Calculate the value of offset (using slli)
+    slli s3, s1, 2 	#s3 is where offset is stored 
+    
+    # Add the value of offset in the memory address of all three matrices
+  	add t3, t0, s3
+    add t4, t1, s3
+    add t5, t2, s3
+    
+    # load the value of matrix1 & matrix2 with the updated offset (using lw)
+    lw s4, 0(t3)
+    lw s5, 0(t4)
+    
+    # Perform the addition function on matrix1 & matrix2 (using add)
+    add s6, s4, s5
+    
+    # Store addition result at the updated offset of result matrix (using sw)
+    sw s6, 0(t5)
+    
+    # Increment the loop by +1
+    addi s1, s1, 1
+	j for
+    
+done:
+
+
+
+
+
+
+
+--------------- ZUHAS TASK 1 CODE ----------------------------------------------------------------------------------------------------
+
+
+
+.data
+	matrix1: .word 1, 2, 1, 2
+	matrix2: .word 1, 2, 1, 2
+	result: .word 0, 0, 0, 0
+    
+.text
+# LOAD THE ADDRESSES OF ALL THREE MATRICES INTO REGISTERS ( USING la )
+	la t0, matrix1
+	la t1, matrix2
+	la t2, result
+
+# INITIALIZE THE STARTING & ENDING VALUE OF INDEX ( using addi )
+addi t3, zero, 0
+addi t4, zero, 4
+
+# STARTING FOR LOOP
+for:
+	# loop breaking condition ( using bge )
+    bge t3, t4, done
+	
+    # Calculate the value of offset ( using slli ) 
+    slli t5, t3, 2
+	
+    # Add the value of offset in the memory address of all three matrices
+    add t6, t0, t5
+    add s4, t1, t5
+    add s5, t2, t5
+	
+    # load the value of matrix1 & matrix2 with the updated offset (using lw )
+    lw s1, 0(t6) 
+    lw s2, 0(s4)
+	
+    # Perform the addition function on matrix1 & matrix2 ( using add )
+    add s3, s1, s2
+    
+	# Store addition result at the updated offset of result matrix ( using sw )
+    sw s3, 0(s5)
+    
+	# Increment the loop by +1
+    addi t3, t3, 1
+    j for
+    
+done:
