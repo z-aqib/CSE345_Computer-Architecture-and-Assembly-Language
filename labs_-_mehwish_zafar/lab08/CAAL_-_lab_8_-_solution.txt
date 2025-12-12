@@ -1,0 +1,57 @@
+.globl main
+
+.data
+#XY = ANS
+
+X:   .word 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 # first matrix
+Y:   .word 1,2,2,2, 1,2,2,2, 2,2,1,1, 2,1,2,2  # second matrix
+ANS: .word 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0 # result matrix
+
+.text
+la s0, X 
+la s1, Y 
+la s2, ANS 
+addi s3, zero, 0 
+addi t0, zero, 16 
+
+for: 
+	bge s3, t0, done 
+	addi a0, zero, 9 
+	addi a1, zero, 4 
+	ecall 
+	srli t2, s3, 2 # shifting s3 by 2
+	slli t2, t2, 2 # adding t2 in 2
+
+	andi t4, s3, 3 # anding s3 by 3 
+	addi s4, zero, 0 
+	addi t1, zero, 4 
+	addi s5, zero, 0 
+ 
+ 
+	for2: 
+		bge s4, t1, end 
+		slli s10, t2, 2 
+		add t5, s10, s0 
+		lw s6, 0(t5) 
+		slli s10, t4, 2 
+		add t6, s10, s1 
+		lw s7, 0(t6) 
+		mul s6, s6, s7 
+		add s5, s5, s6 
+		addi t2, t2, 1 
+		addi t4, t4, 4 
+		addi s4, s4, 1 
+		j for2 
+	
+	end: 
+	slli s8, s3, 2 
+	add s8, s8, s2 
+	sw s5, 0(s8) 
+	sw s5, 0(a0) 
+	addi s3, s3, 1 
+	j for
+ 
+done:
+        
+        
+      

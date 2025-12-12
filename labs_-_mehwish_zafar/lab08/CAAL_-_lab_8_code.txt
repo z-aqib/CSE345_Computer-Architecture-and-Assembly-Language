@@ -1,0 +1,77 @@
+.data
+matrix1:    .word 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1
+matrix2:    .word 1,2,2,2, 1,2,2,2, 2,2,1,1, 2,1,2,2
+result:     .word 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
+
+.text
+main:
+# LOAD THE ADDRESSES OF ALL THREE MATRICES INTO REGISTERS ( USING la )
+la s0, matrix1
+la s1, matrix2
+la s2, result
+# USE s0 , s1 , & s2 registers for loading addresses of matrices .
+# INITIALIZE THE STARTING & ENDING INDEX OF FOR LOOP ( using addi )
+addi t1, zero, 0
+addi t0, zero, 4
+# C index
+addi a2, s2, 0
+# A row start index
+addi a3, s0, 0
+# B index
+addi a4, s1, 0
+
+for:
+bge t1, t0, done
+# second for loop starting and ending index
+addi t2, zero, 0
+addi t3, zero, 4
+j second_for
+    
+second_for:
+bge t2, t3, for_2
+# third for loop starting and ending index
+addi t4, zero, 0
+addi t5, zero, 4
+j third_for
+
+third_for:
+bge t4, t5, second_for_2
+lw s3, 0(a3) # load A
+lw s4, 0(a4) # load B
+#multiply them
+mul s5, s3, s4
+# add them to C
+add s6, s6, s5
+# increment third for counter
+addi t4, t4, 1
+# move A one forward in its row
+addi a3, a3, 4
+# move B one forward in its column
+addi a4, a4, 16
+j third_for
+
+second_for_2:
+# save total to C
+sw s6, 0(a2)
+# make total 0
+addi s6, zero, 0
+# increment second for counter
+addi t2, t2, 1
+# C index
+addi a2, a2, 4
+# A index moves back to start of row
+addi a3, a3, -16
+# B index moves to next column
+addi a4, a4, -60
+j second_for
+    
+for_2:
+# increment first for counter
+addi t1, t1, 1
+# A index
+addi a3, a3, 16
+# B index moves to first column
+addi a4, s1, 0
+j for
+    
+done:
