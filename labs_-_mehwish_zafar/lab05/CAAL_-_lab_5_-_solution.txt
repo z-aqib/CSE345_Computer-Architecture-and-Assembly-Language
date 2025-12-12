@@ -1,0 +1,122 @@
+########################## example #########################
+
+.globl main
+.data
+A: .word 4, 32, 56, 314
+B: .word 9
+.data
+str1: .string "RISC-V"
+.text
+la a0, A
+lw a0, 0(a0)
+
+#addi a0, zero, 3      #n
+#addi ra, zero, 64   # return address
+factorial:
+addi sp, sp, -8
+sw a0, 4(sp)
+sw ra, 0(sp)
+addi t0, zero, 1
+bgt a0, t0, else
+addi a0, zero, 1
+addi sp, sp, 8
+jr ra
+
+else:
+addi a0, a0, -1
+jal factorial
+lw t1, 4(sp)
+lw ra 0(sp)
+addi sp, sp, 8
+mul a0, t1, a0
+jr ra
+
+
+
+########################### Lab Task ##############################
+
+
+.data
+matrix1 : .word 1, 2, 1, 2
+matrix2 : .word 1, 2, 1, 2
+result :  .word 0, 0, 0, 0
+
+.text
+main:
+# LOAD THE ADDRESSES OF ALL THREE MATRICES INTO REGISTERS ( USING la)
+# USE s0 , s1 , & s2 registers for loading addresses of matrices.
+
+    la s0, matrix1
+    la s1, matrix2
+    la s2, result
+
+# INITIALIZE THE STARTING & ENDING INDEX OF FOR LOOP ( using addi )
+
+    addi s3, zero, 0
+    addi t0, zero, 4
+
+# INITIALIZE THE VALUE OF ra
+
+    addi ra, zero, 100
+
+for :
+
+    bge s3, t0, done
+
+# Recursive Call to Recursive_Multiplication using (jal )
+
+    jal Recursive_Multiplcation
+
+    addi s3, s3, 1
+    j for
+
+
+Recursive_Multiplcation :
+# Decrement sp by -16 to make space for four words on stack
+
+    addi sp, sp, -16
+
+# Store the preserved registers onto to the stack
+
+    sw ra, 0(sp)
+    sw s0, 4(sp)
+    sw s1, 8(sp)
+    sw s2, 12(sp)
+
+# Matrix Multiplication Code
+
+    lw s4, 0(s0)
+    lw s5, 4(s0)
+
+    andi t4, s3, 1
+    addi s6, zero, 4
+    
+    mul t5, t4, s6
+    add t5, t5, s1
+    lw s6, 0(t5)
+    lw s7, 8(t5)
+    
+    mul s8, s4, s6
+    mul s9, s5, s7
+    add s8, s8, s9
+    
+    slli s11, s3, 2
+    add s10, s2, s11
+    sw s8, 0(s10)
+
+# Restore values from stack onto the registers
+
+    lw ra, 0(sp)
+    lw s0, 4(sp)
+    lw s1, 8(sp)
+    lw s2, 12(sp)
+
+# Increment the sp by 16
+
+    addi sp, sp, 16
+
+# return
+
+     jr ra
+
+done :

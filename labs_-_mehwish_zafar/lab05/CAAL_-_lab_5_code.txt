@@ -1,0 +1,75 @@
+.data
+    matrix1: .word 1, 2, 1, 2
+    matrix2: .word 1, 2, 1, 2
+    result: .word 0, 0, 0, 0
+    
+.text
+
+main:
+# LOAD THE ADDRESSES OF ALL THREE MATRICES INTO REGISTERS ( USING la )
+la s0, matrix1
+la s1, matrix2
+la s2, result
+
+# USE s0 , s1 , & s2 registers for loading addresses of matrices .
+# INITIALIZE THE STARTING & ENDING INDEX OF FOR LOOP ( using addi )
+addi s3, zero, 0
+addi t0, zero, 4
+
+# INITIALIZE THE VALUE OF ra
+addi ra, zero, 64
+
+for:
+    bge s3, t0, done
+
+    # Recursive Call to Recursive_Multiplication using ( jal )
+    jal Recursive_Multiplcation # call recursive
+    addi s3, s3, 1 # increment loop counter
+    j for
+
+Recursive_Multiplcation:
+    # Decrement sp by -16 to make space for four words on stack
+    addi sp, sp, -16
+    
+    # Store the preserved registers onto to the stack
+    sw s2, 12(sp) # result
+    sw s1, 8(sp) # matrix 2
+    sw s0, 4(sp) # matrix 1
+    sw ra, 0(sp) # return address
+
+    slli t3, zero, 4 # calculating the value of offset by shifting 4 bits at left
+    add t3, s0, t3  # adding the offset in matrix1 base address
+    
+    lw s4, 0(t3)# saves matrix1 index 1
+    lw s5, 4(t3)# saves matrix2 index 2
+    
+    andi t4, s3, 1# so and the loop starting counter with 1
+    addi s6, zero, 4# saves 4
+    
+    mul t5, t4, s6# so multiply either 4 by 1 or 4 by 0 depending on loop counter
+    add t5, t5, s1# add the t5 value to matrix2
+    lw s6, 0(t5)# saves matrix2 index 1
+    lw s7, 8(t5)# saves matrix2 index 3
+
+    # Matrix Multiplication Code
+    mul s8, s4, s6# first value multiplied here matrix1 index1*matrix2 index 1
+    mul s9, s5, s7# second value multiplied here matrix1 index2 * matrix2 index3
+    add s8, s8, s9# both values are summed here
+    
+    slli s11, s3,2# multiply the loop counter by 4
+    add s10, s2, s11# now using the multiplied loop counter value, add it to the result matrix to get the coordinate you have computed for
+    sw s8, 0(s10)# save the multiplied value to the result matrix position
+    
+    # Restore values from stack onto the registers
+    lw a2, 12(sp)
+    lw a1, 8(sp)
+    lw a0, 4(sp)
+    lw ra,0(sp) 
+    
+    # Increment the sp by 16
+    addi sp, sp, 16
+    
+    # return
+    jr ra
+
+done:
