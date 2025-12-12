@@ -1,0 +1,86 @@
+1. Testing Integer Array (Write C code along with the equivalent RISC-V code.
+
+############### Code in C ##############
+
+#include<stdio.h>
+
+int main( )
+{
+    int arr[3] = {4, 5, 6};
+}
+
+
+########### Compiler RISC-V Code ############
+
+main:
+        addi    sp,sp,-32
+        sw      s0,28(sp)
+        addi    s0,sp,32
+        li      a5,4
+        sw      a5,-28(s0)
+        li      a5,5
+        sw      a5,-24(s0)
+        li      a5,6
+        sw      a5,-20(s0)
+        li      a5,0
+        mv      a0,a5
+        lw      s0,28(sp)
+        addi    sp,sp,32
+        jr      ra
+
+
+
+#############################################
+
+
+
+
+
+2. Testing Integer Pointer Array. (Write C code along with the equivalent RISC-V code.
+
+############### Code in C ##############
+
+#include<stdio.h>
+
+int main( )
+{
+    int *arr[3] = {4, 5, 6};
+}
+
+
+########### Compiler RISC-V Code ############
+
+main:
+        addi    sp,sp,-32
+        sw      s0,28(sp)
+        addi    s0,sp,32
+        li      a5,4
+        sw      a5,-28(s0)
+        li      a5,5
+        sw      a5,-24(s0)
+        li      a5,6
+        sw      a5,-20(s0)
+        li      a5,0
+        mv      a0,a5
+        lw      s0,28(sp)
+        addi    sp,sp,32
+        jr      ra
+
+
+##############################################
+
+
+
+
+
+
+3. Explain the difference in words between the two implementations on Venus using memory section of both codes. Also explain that why separate memory locations used for each individual element. What is the difference between simple array and a pointer array. If we had performed this task with char values represented by 8 bits (1 byte), would the difference have been the same or not?
+
+
+Explanation:
+
+There is no such difference in the memoery sections of both the implementations as Integer datatype takes up 4-bytes in memory therefore each integer stored at separate memory location.
+
+The difference between simple array and pointer array is that the simple array stores four different values at same memory location depending on the size of datatype whereas a pointer array stores each individual element at separate memory location because each pointer takes 4-bytes in memory. Pointer array stores both the values and the references to that data element consuming one whole memory location (4-bytes) whereas simple array stores only the values for that specific data element.
+
+If we had performed this task with char values represented by 8 bits (1 byte), the difference between both the implementations would have been different as for simple char array, single memory location would have been used for storing three elements but for the pointer array all the three elements would have been stored at separate memory locations.
